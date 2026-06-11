@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electricity Bill Calculator | Academic Project</title>
+    <style>
+        /* --- Academic Design Variables --- */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --text-heading: #1e293b;
+            --text-body: #475569;
+            --text-light: #94a3b8;
+            --success: #16a34a;
+        }
+
+        /* --- Global Reset & Typography --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-body);
+            color: var(--text-body);
+            overflow: hidden;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* --- Persistent Sidebar Navigation --- */
+        nav {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            padding: 2.5rem 1.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .nav-header h2 {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-header p {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-bottom: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+        }
+
+        /* Navigation Controls */
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            padding: 0.85rem 1.25rem;
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 0.375rem;
+            transition: all 0.2s ease-in-out;
+            width: 100%;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .nav-btn.active {
+            background-color: #1e293b;
+            color: #ffffff;
+            font-weight: 600;
+            border-left: 3px solid var(--primary);
+        }
+
+        /* Student ID Sidebar Footer */
+        .nav-footer {
+            border-top: 1px solid #334155;
+            padding-top: 1.5rem;
+            margin-top: auto;
+        }
+
+        .nav-footer .student-name {
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-footer .student-id {
+            color: var(--text-light);
+            font-size: 0.8rem;
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- Main Layout Window --- */
+        main {
+            flex-grow: 1;
+            padding: 3.5rem 4rem;
+            overflow-y: auto;
+        }
+
+        /* Dynamic Route Animation View */
+        .screen {
+            display: none;
+            animation: formalFade 0.2s ease-out;
+            max-width: 900px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* --- Structural Components --- */
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1.05rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            margin-bottom: 2rem;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            color: var(--text-heading);
+            margin-bottom: 1.25rem;
+            font-weight: 600;
+        }
+
+        /* Grid Structures */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-heading);
+        }
+
+        input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.25rem;
+            font-size: 1rem;
+            color: var(--text-heading);
+            background-color: #ffffff;
+            transition: border-color 0.15s ease-in-out;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Academic Style Buttons */
+        button.btn-submit {
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease-in-out;
+            letter-spacing: 0.5px;
+        }
+
+        button.btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* --- Data Output Displays --- */
+        .result-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #f0fdf4;
+            border-left: 4px solid var(--success);
+            border-radius: 0.25rem;
+            color: #14532d;
+            display: none;
+        }
+
+        .result-box p {
+            font-size: 1.1rem;
+        }
+
+        /* Academic Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-top: 0.5rem;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-heading);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-body);
+            font-size: 0.95rem;
+        }
+
+        tr:hover td {
+            background-color: #fafafa;
+        }
+
+        /* --- Layout Keyframes --- */
+        @keyframes formalFade {
+            from { opacity: 0; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR CONTAINER -->
+    <nav>
+        <div class="nav-header">
+            <h2>EcoBill Core</h2>
+            <p>Analytical Framework</p>
+            
+            <div class="nav-links">
+                <button class="nav-btn active" onclick="navigate('screen-calculator', this)">1. System Calculator</button>
+                <button class="nav-btn" onclick="navigate('screen-saved', this)">2. Repository Ledger</button>
+                <button class="nav-btn" onclick="navigate('screen-details', this)">3. Tariff Specification</button>
+                <button class="nav-btn" onclick="navigate('screen-about', this)">4. Project Profile</button>
+            </div>
+        </div>
+
+        <!-- Academic Identity Details -->
+        <div class="nav-footer">
+            <div class="student-name">Awan Aram Raheem</div>
+            <div class="student-id">ID: QIU23-0203</div>
+        </div>
+    </nav>
+
+    <!-- MAIN APP CANVAS CONTENT -->
+    <main>
+
+        <!-- PAGE 1: CALCULATOR WORKSPACE -->
+        <div id="screen-calculator" class="screen active">
+            <h1>Electricity Bill Calculator</h1>
+            <p class="subtitle">Compute baseline resource distribution metrics and utility expenditures.</p>
+            
+            <div class="card">
+                <h3>Computation Matrix Input</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="calc-units">Aggregate Consumption (kWh)</label>
+                        <input type="number" id="calc-units" placeholder="e.g., 450" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="calc-rate">Unit Cost Coefficient ($)</label>
+                        <input type="number" id="calc-rate" placeholder="e.g., 0.15" step="0.01" min="0">
+                    </div>
+                </div>
+                <button class="btn-submit" onclick="executeCalculation()">Process Analytical Metrics</button>
+
+                <div id="result-message" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: SAVED REPOSITORY LEDGER -->
+        <div id="screen-saved" class="screen">
+            <h1>Repository Ledger</h1>
+            <p class="subtitle">Historical log profile of compiled calculation sessions.</p>
+            
+            <div class="card">
+                <h3>Historical Logs</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Metrics Logged</th>
+                            <th>Base Rate Factor</th>
+                            <th>Aggregate Invoice Value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledger-rows">
+                        <tr>
+                            <td>May 24, 2026</td>
+                            <td>520 kWh</td>
+                            <td>$0.15</td>
+                            <td><strong>$78.00</strong></td>
+                        </tr>
+                        <tr>
+                            <td>April 18, 2026</td>
+                            <td>380 kWh</td>
+                            <td>$0.12</td>
+                            <td><strong>$45.60</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGE 3: TARIFF DETAIL MATRIX -->
+        <div id="screen-details" class="screen">
+            <h1>Tariff Specification</h1>
+            <p class="subtitle">Algorithmic parameter metrics governing grid energy system allocations.</p>
+            
+            <div class="card">
+                <h3>Tier Breakdown Specifications</h3>
+                <p style="margin-bottom: 1.5rem; color: var(--text-body);">
+                    The computation follows standardized operational utility parameters structured below.
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Classification Tier</th>
+                            <th>Threshold Boundaries</th>
+                            <th>Tariff Parameter</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Initial Threshold Tier</td>
+                            <td>001 — 100 kWh</td>
+                            <td>$0.10 per kWh</td>
+                        </tr>
+                        <tr>
+                            <td>Standard Operational Tier</td>
+                            <td>101 — 500 kWh</td>
+                            <td>$0.15 per kWh</td>
+                        </tr>
+                        <tr>
+                            <td>Peak Optimization Tier</td>
+                            <td>501+ kWh</td>
+                            <td>$0.22 per kWh</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGE 4: ACADEMIC PROFILE -->
+        <div id="screen-about" class="screen">
+            <h1>Project Profile</h1>
+            <p class="subtitle">Technical metadata specification details regarding design implementation.</p>
+            
+            <div class="card">
+                <h3>Developer Credentials</h3>
+                <table style="max-width: 500px; margin-bottom: 2rem;">
+                    <tr>
+                        <td style="font-weight: 600; width: 180px;">Lead Developer</td>
+                        <td>Awan Aram Raheem</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600;">Academic Identity Code</td>
+                        <td style="font-family: monospace;">QIU23-0203</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600;">Framework Scope</td>
+                        <td>Client-Side Engineering System Architecture</td>
+                    </tr>
+                </table>
+
+                <h3>System Overview Documentation</h3>
+                <p style="color: var(--text-body); line-height: 1.7;">
+                    This engineering artifact manages isolated multi-view state rendering natively on the client system interface. Dynamic interface routing uses structural layout manipulation logic routines to isolate computational performance workloads seamlessly without server reliance dependencies.
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- SYSTEM CONTROL SCRIPTING ARCHITECTURE -->
+    <script>
+        // --- ROUTING ENGINE ---
+        function navigate(targetScreenId, navigationAnchor) {
+            // Unmount all active layout windows
+            const instances = document.querySelectorAll('.screen');
+            instances.forEach(screen => screen.classList.remove('active'));
+
+            // Reset navigation status highlighting
+            const controls = document.querySelectorAll('.nav-btn');
+            controls.forEach(btn => btn.classList.remove('active'));
+
+            // Mount active targets
+            document.getElementById(targetScreenId).classList.add('active');
+            navigationAnchor.classList.add('active');
+        }
+
+        // --- CALCULATION PIPELINE ---
+        function executeCalculation() {
+            const rawUnits = document.getElementById('calc-units').value;
+            const rawRate = document.getElementById('calc-rate').value;
+
+            // Form Entry Validation Gate
+            if (!rawUnits || !rawRate) {
+                alert("Input parameters missing. Complete both fields to continue verification.");
+                return;
+            }
+
+            const parsedUnits = parseFloat(rawUnits);
+            const parsedRate = parseFloat(rawRate);
+            const totalInvoiceValue = (parsedUnits * parsedRate).toFixed(2);
+
+            // Print UI Result Element
+            const resultBox = document.getElementById('result-message');
+            resultBox.innerHTML = `<p><strong>Processing Verified:</strong> Evaluated ${parsedUnits} kWh at baseline rate parameter $${parsedRate} yields a calculated evaluation total of <strong>$${totalInvoiceValue}</strong>.</p>`;
+            resultBox.style.display = "block";
+
+            // Inject metrics dynamically to Repository Table
+            const repositoryLedger = document.getElementById('ledger-rows');
+            const systemTimestamp = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            
+            const compiledLedgerRow = `
+                <tr>
+                    <td>${systemTimestamp} (Session)</td>
+                    <td>${parsedUnits} kWh</td>
+                    <td>$${parsedRate}</td>
+                    <td><strong>$${totalInvoiceValue}</strong></td>
+                </tr>
+            `;
+            
+            repositoryLedger.insertAdjacentHTML('afterbegin', compiledLedgerRow);
+        }
+    </script>
+</body>
+</html>
